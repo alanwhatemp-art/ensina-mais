@@ -16,3 +16,5 @@ A integração de IA ainda não está ativada. Não coloque chaves secretas no f
 
 ## Publicação
 O workflow em `.github/workflows/pages.yml` prepara a publicação no GitHub Pages após push na branch `main`.
+
+Deploy automático configurado via GitHub Actions e GitHub Pages.
