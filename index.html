@@ -153,11 +153,11 @@ function downloadLessonPdf(){
  const materials=lessonPrintMaterials(theme,kids,accent,pale);
  const safeTitle=esc(title);
  const css=[
- '@page{size:A4;margin:13mm 15mm 16mm}',
+ '@page{size:A4;margin:16mm 18mm 18mm}@page cover{size:A4;margin:0}',
  '*{box-sizing:border-box}',
  'html,body{margin:0;padding:0;background:#fff}',
  'body{font-family:Arial,Helvetica,sans-serif;color:#243047;font-size:10.3pt;line-height:1.62;-webkit-print-color-adjust:exact;print-color-adjust:exact}',
- '.pdf-cover{height:270mm;min-height:270mm;position:relative;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;padding:17mm 15mm 13mm;page-break-after:always;break-after:page}',
+ '.pdf-cover{page:cover;height:297mm;min-height:297mm;width:210mm;position:relative;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;padding:19mm 21mm 17mm;page-break-after:always;break-after:page}',
  '.pdf-brand{position:relative;font-size:10pt;font-weight:900;letter-spacing:3px;color:#182746}',
  '.pdf-brand b{font-weight:900}',
  '.pdf-kicker{display:inline-block;font-size:8pt;font-weight:900;letter-spacing:2px;text-transform:uppercase;padding:8px 12px;border-radius:3px}',
@@ -258,16 +258,16 @@ function downloadLessonPdf(){
  '.pdf-kids .choice-card strong,.pdf-kids .write-card h2{color:#74451b}',
  '.pdf-kids .memory-card{background:#fff0d5;border-color:#edc88f}',
  '.pdf-kids .memory-card b,.pdf-kids .resource-footer{color:#a85d1c}',
- '.pdf-youth .pdf-cover{background:#111b31;color:#fff;border:1px solid #34415c;border-top:8mm solid #8065c7}',
- '.pdf-youth .pdf-brand{color:#fff}',
- '.pdf-youth .pdf-brand b{color:#d9c8ff}',
- '.pdf-youth .pdf-kicker{background:#2b2545;color:#e0d4ff;border:1px solid #64528f}',
- '.pdf-youth .pdf-cover h1{color:#fff;font-size:35pt;letter-spacing:-.7px}',
- '.pdf-youth .pdf-theme{color:#c8cddd}',
- '.pdf-youth .pdf-meta div{background:#1c2943;border:1px solid #46516a;border-radius:3px}',
- '.pdf-youth .pdf-meta small{color:#c5b4f4}',
- '.pdf-youth .pdf-meta strong{color:#fff}',
- '.pdf-youth .pdf-cover-foot{border-top:1px solid #46516a;color:#c8cddd}',
+ '.pdf-youth .pdf-cover{background:radial-gradient(circle at 86% 18%,#e8e0f7 0,transparent 27%),linear-gradient(132deg,#fbfaff 0%,#f4f1fa 58%,#fff 100%);color:#24213a;border:0;border-left:5mm solid #8065c7;position:relative}',
+ '.pdf-youth .pdf-brand{color:#24213a}',
+ '.pdf-youth .pdf-brand b{color:#8065c7}',
+ '.pdf-youth .pdf-kicker{background:#ebe5f6;color:#62499b;border:1px solid #d8cdea}',
+ '.pdf-youth .pdf-cover h1{color:#24213a;font-size:38pt;letter-spacing:-1px;max-width:145mm}',
+ '.pdf-youth .pdf-theme{color:#665d78}',
+ '.pdf-youth .pdf-meta div{background:rgba(255,255,255,.82);border:1px solid #ded7eb;border-radius:10px}',
+ '.pdf-youth .pdf-meta small{color:#7254b5}',
+ '.pdf-youth .pdf-meta strong{color:#29243d}',
+ '.pdf-youth .pdf-cover-foot{border-top:1px solid #dcd4ed;color:#665d78}',
  '.pdf-youth .pdf-body{padding:8mm 9mm 10mm;border-left:0;background:linear-gradient(135deg,#f7f5fc 0%,#fff 32%,#fff 100%)}',
  ' .pdf-youth .pdf-running-head{color:#7254b5;border-color:#dcd4ed}.pdf-youth .pdf-running-foot{color:#7254b5;border-color:#dcd4ed}',
  '.pdf-youth .pdf-body:before{content:"GUIA DE ENSINO  /  IDEIAS PARA CONVERSAS REAIS";color:#7254b5;border-color:#cfc4e9}',
@@ -291,9 +291,9 @@ function downloadLessonPdf(){
  '.pdf-youth .discussion-cards p{color:#e0deea}',
  '.pdf-youth .commitment{border-color:#dcd4ed;background:#fff}',
  '.pdf-youth .commitment>b,.pdf-youth .resource-footer{color:#7254b5}',
- ' .pdf-running-head{position:fixed;top:-9mm;left:0;right:0;padding:0 0 5px;border-bottom:1px solid #d9d4e5;font-size:7pt;font-weight:900;letter-spacing:1.8px;color:#8065c7}.pdf-running-foot{position:fixed;bottom:-10mm;left:0;right:0;padding-top:5px;border-top:1px solid #d9d4e5;font-size:7pt;color:#7b8190;letter-spacing:.5px;text-align:right}',
+ ' .pdf-running-head{position:fixed;top:-10mm;left:0;right:0;padding:0 0 5px;border-bottom:1px solid #d9d4e5;font-size:7pt;font-weight:900;letter-spacing:1.8px;color:#8065c7}.pdf-running-foot{position:fixed;bottom:-11mm;left:0;right:0;padding-top:5px;border-top:1px solid #d9d4e5;font-size:7pt;color:#7b8190;letter-spacing:.5px;text-align:right}',
  '@media screen{body{width:210mm;margin:18px auto;padding:0 0 20px;box-shadow:0 5px 28px #17294d18}.pdf-cover{margin-bottom:16px}.pdf-body{padding:12mm 15mm}.resource-page{margin-top:10mm}}',
- '@media print{body{width:auto;box-shadow:none}.pdf-cover{margin:0}.pdf-body{padding:8mm 8mm 10mm}.resource-page{margin-top:8mm;break-inside:auto;page-break-before:auto}.pdf-body table{break-inside:auto}}'
+ '@media print{html,body{margin:0;padding:0}body{width:auto;box-shadow:none}.pdf-cover{margin:0}.pdf-body{padding:3mm 0 5mm}.resource-page{margin-top:8mm;break-inside:auto;page-break-before:auto}.pdf-body table{break-inside:auto}}'
  ].join('');
  const bodyClass=kids?'pdf-kids':'pdf-youth';
  w.document.open();
