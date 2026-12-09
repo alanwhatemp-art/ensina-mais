@@ -277,7 +277,7 @@ function projectScheduleEditor(type,schedule=[]){
  return '<div class="field span2"><p class="muted small">Modelo de cinco dias. Preencha os dias que serão realizados; os campos vazios não entram no roteiro final.</p></div>'+cards;
 }
 function projectScheduleData(form,type){
- if(type!=='ebf')return (form.querySelector('#schedule')?.value||'').split('\\n').map(x=>x.trim()).filter(Boolean);
+ if(type!=='ebf')return (form.querySelector('#schedule')?.value||'').split('\n').map(x=>x.trim()).filter(Boolean);
  return Array.from({length:5},(_,i)=>{const n=i+1,read=id=>form.querySelector('#day'+n+'_'+id)?.value?.trim()||'';return {day:n,theme:read('theme'),bible_passage:read('passage'),story:read('story'),activity:read('activity'),dynamic:read('dynamic'),materials:read('materials')}}).filter(d=>Object.entries(d).some(([k,v])=>k!=='day'&&v));
 }
 function projectScheduleHtml(schedule){
