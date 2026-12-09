@@ -1,0 +1,21 @@
+{
+  "id": "./",
+  "name": "ENSINA+ | Ensino bíblico com propósito",
+  "short_name": "ENSINA+",
+  "description": "Planejar, ensinar e inspirar.",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#101d3a",
+  "theme_color": "#101d3a",
+  "icons": [
+    {
+      "src": "./logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
