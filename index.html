@@ -742,7 +742,7 @@ window.onload=()=>setTimeout(()=>{
    const body=sheet.querySelector('.pdf-body');
    const free=i===0?Math.max(55,sheet.clientHeight-sheet.querySelector('.pdf-cover').offsetHeight-5):sheet.clientHeight-3;
    const height=body.scrollHeight;
-   if(height>free){const scale=Math.max(.48,free/height);body.style.transform='scale('+scale+')';body.style.transformOrigin='top left';body.style.width=(100/scale)+'%';}
+   if(height>free){const scale=Math.min(1,free/height);body.style.transform='scale('+scale+')';body.style.transformOrigin='top left';body.style.width=(100/scale)+'%';}
  });
  window.print();
 },350);
