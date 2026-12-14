@@ -685,69 +685,12 @@ function downloadLessonPdf(savedLesson=null){
  '.pdf-body td,.pdf-body th{min-width:0;overflow-wrap:anywhere;word-break:break-word;vertical-align:top}',
  '.kids-sheet-grid,.art-panel,.write-card,.choice-card,.memory-card,.youth-art,.reflection-grid>div,.discussion-cards article,.commitment{break-inside:avoid;page-break-inside:avoid}',
  '.resource-page{break-before:page;page-break-before:always;break-inside:auto;page-break-inside:auto;margin:0}',
- '@media print{html,body{margin:0;padding:0}body{width:auto;box-shadow:none}.pdf-cover{page:cover;margin:0}.pdf-body{padding:3mm 0 5mm}.resource-page{margin:0;break-before:page;page-break-before:always;break-inside:auto}.pdf-body table{break-inside:auto}}',
- '@page{size:A4;margin:12mm}',
- '.pdf-sheet{width:186mm;height:273mm;max-height:273mm;overflow:hidden;position:relative;break-after:page;page-break-after:always;padding:0;display:block}',
- '.pdf-sheet:last-child{break-after:auto;page-break-after:auto}',
- '.pdf-sheet-two{break-after:auto;page-break-after:auto}',
- '.pdf-sheet-content{width:100%;height:100%;max-height:100%;overflow:hidden;transform-origin:top left}',
- '.pdf-sheet .pdf-cover{height:auto;min-height:0;width:100%;padding:4mm 6mm;margin:0 0 2mm;display:block;overflow:hidden;break-after:auto;page-break-after:auto}',
- '.pdf-sheet .pdf-cover-main{margin-top:1mm}',
- '.pdf-sheet .pdf-cover-mark{min-height:0;height:15mm;margin:1mm 0}',
- '.pdf-sheet .pdf-cover-mark .cover-illustration{height:14mm;width:38mm}',
- '.pdf-sheet .pdf-cover h1{font-size:17pt!important;line-height:1.05;margin:0 0 1mm}',
- '.pdf-sheet .pdf-meta{grid-template-columns:1fr 1fr 1.5fr;gap:1mm;margin-top:1mm}',
- '.pdf-sheet .pdf-meta div{padding:1mm 2mm}',
- '.pdf-sheet .pdf-meta small{font-size:6pt}',
- '.pdf-sheet .pdf-meta strong{font-size:7pt;margin-top:0}',
- '.pdf-sheet .pdf-cover-foot{font-size:6pt;padding-top:1mm;margin-top:1mm}',
- '.pdf-sheet .pdf-body{padding:0!important;margin:0!important;border:0!important;overflow:visible!important}',
- '.pdf-sheet-one .pdf-body{height:calc(100% - 58mm);max-height:calc(100% - 58mm);overflow:hidden!important}',
- '.pdf-sheet-two .pdf-body{height:100%;max-height:100%;overflow:hidden!important}',
- '.pdf-sheet .pdf-running-head,.pdf-sheet .pdf-running-foot{display:none!important}',
- '.pdf-sheet .lesson-block{margin:0 0 1.5mm;padding:0 0 1mm;break-inside:avoid;page-break-inside:avoid}',
- '.pdf-sheet .pdf-body h1{font-size:14pt;margin:0 0 1mm;padding-bottom:1mm}',
- '.pdf-sheet .pdf-body h2{font-size:9.5pt;margin:1.5mm 0 1mm;padding:1.5mm 2mm}',
- '.pdf-sheet .pdf-body h3{font-size:8pt;margin:1mm 0}',
- '.pdf-sheet .pdf-body p,.pdf-sheet .pdf-body li{font-size:7.3pt;line-height:1.22;margin:1mm 0}',
- '.pdf-sheet .pdf-body ul,.pdf-sheet .pdf-body ol{margin:1mm 0;padding-left:5mm}',
- '.pdf-sheet .scripture-section{margin:1.5mm 0;padding:2.5mm}',
- '.pdf-sheet .scripture-section h2{font-size:9.5pt;margin:0 0 1mm}',
- '.pdf-sheet .scripture-section p{font-size:7pt;line-height:1.2;margin:1mm 0}',
- '.pdf-sheet .resource-page{min-height:0!important;height:auto!important;padding:3mm!important;margin:1mm 0 0!important;overflow:hidden!important;break-before:auto!important;page-break-before:auto!important}',
- '.pdf-sheet .resource-page h1{font-size:14pt;margin:1mm 0}',
- '.pdf-sheet .youth-art{min-height:0;margin:1mm 0;padding:2mm}',
- '.pdf-sheet .youth-art .cover-illustration{height:17mm}',
- '.pdf-sheet .reflection-grid,.pdf-sheet .choice-grid{gap:1.5mm;margin-top:1mm}',
- '.pdf-sheet .reflection-grid>div,.pdf-sheet .choice-card,.pdf-sheet .write-card,.pdf-sheet .memory-card,.pdf-sheet .commitment{padding:1.5mm}',
- '.pdf-sheet .answer-lines{height:5mm!important;margin-top:1mm}',
- '.pdf-sheet .drawing-space{height:12mm!important}',
- '.pdf-sheet .resource-footer{margin-top:1mm;padding-top:1mm;font-size:6pt}',
- '@media screen{.pdf-sheet{margin:0 auto 12px;background:#fff;box-shadow:0 3px 18px #17294d18}}',
- '@media print{html,body{width:auto!important;margin:0!important;padding:0!important}.pdf-sheet{margin:0!important;box-shadow:none!important;width:186mm;height:273mm;max-height:273mm;overflow:hidden}.pdf-sheet-content{overflow:hidden!important}}'
+ '@media print{html,body{margin:0;padding:0}body{width:auto;box-shadow:none}.pdf-cover{page:cover;margin:0}.pdf-body{padding:3mm 0 5mm}.resource-page{margin:0;break-before:page;page-break-before:always;break-inside:auto}.pdf-body table{break-inside:auto}}'
  ].join('');
  const bodyClass=kids?'pdf-kids':'pdf-youth';
  w.document.open();
- w.document.write('<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+safeTitle+' · ENSINA+</title><style>'+css+'</style></head><body class="'+bodyClass+'"><section class="pdf-sheet pdf-sheet-one"><div class="pdf-sheet-content"><section class="pdf-cover"><div><div class="pdf-brand">ENSINA<b>+</b> <span style="font-weight:400;color:#8290a5">/ '+(kids?'CADERNO DE DESCOBERTA':'GUIA DE ENSINO')+'</span></div><div class="pdf-cover-main"><div class="pdf-kicker">'+label+'</div><div class="pdf-cover-mark">'+visual+'</div><h1 style="font-size:'+coverTitleSize+'pt">'+safeTitle+'</h1>'+(showTheme?'<p class="pdf-theme">'+esc(theme)+'</p>':'')+'<div class="pdf-meta"><div><small>Faixa etária</small><strong>'+esc(age)+'</strong></div><div><small>Duração planejada</small><strong>'+duration+' minutos</strong></div><div><small>Texto bíblico</small><strong>'+esc(refs)+'</strong></div></div></div></div><div class="pdf-cover-foot">Material de apoio ao professor · ENSINA+ · Planejar com propósito. Ensinar com criatividade.</div></section><main class="pdf-body"></main></div></section><section class="pdf-sheet pdf-sheet-two"><div class="pdf-sheet-content"><main class="pdf-body"></main></div></section><div id="pdfSource" style="display:none">'+html+scriptureHtml+materials+'</div><script>
-window.onload=()=>setTimeout(()=>{
- const sheets=[...document.querySelectorAll('.pdf-sheet-content')];
- const bodies=sheets.map(s=>s.querySelector('.pdf-body'));
- const source=document.getElementById('pdfSource');
- const nodes=[...source.children];
- let page=0;
- for(const node of nodes){
-   if(page===0){bodies[0].appendChild(node);if(bodies[0].scrollHeight>bodies[0].clientHeight+2){bodies[0].removeChild(node);page=1;bodies[1].appendChild(node);}}
-   else bodies[1].appendChild(node);
- }
- sheets.forEach((sheet,i)=>{
-   const body=sheet.querySelector('.pdf-body');
-   const free=i===0?Math.max(55,sheet.clientHeight-sheet.querySelector('.pdf-cover').offsetHeight-5):sheet.clientHeight-3;
-   const height=body.scrollHeight;
-   if(height>free){const scale=Math.min(1,free/height);body.style.transform='scale('+scale+')';body.style.transformOrigin='top left';body.style.width=(100/scale)+'%';}
- });
- window.print();
-},350);
-<\/script></body></html>');w.document.close();
+ w.document.write('<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+safeTitle+' · ENSINA+</title><style>'+css+'</style></head><body class="'+bodyClass+'"><section class="pdf-cover"><div><div class="pdf-brand">ENSINA<b>+</b> <span style="font-weight:400;color:#8290a5">/ '+(kids?'CADERNO DE DESCOBERTA':'GUIA DE ENSINO')+'</span></div><div class="pdf-cover-main"><div class="pdf-kicker">'+label+'</div><div class="pdf-cover-mark">'+visual+'</div><h1 style="font-size:'+coverTitleSize+'pt">'+safeTitle+'</h1>'+(showTheme?'<p class="pdf-theme">'+esc(theme)+'</p>':'')+'<div class="pdf-meta"><div><small>Faixa etária</small><strong>'+esc(age)+'</strong></div><div><small>Duração planejada</small><strong>'+duration+' minutos</strong></div><div style="grid-column:1/-1"><small>Texto bíblico</small><strong>'+esc(refs)+'</strong></div></div></div></div><div class="pdf-cover-foot">Material de apoio ao professor · Revise a interpretação bíblica e adapte a condução à sua turma.<br>ENSINA+ · Planejar com propósito. Ensinar com criatividade.</div></section><main class="pdf-body"><div class="pdf-running-head">ENSINA+  /  '+(kids?'CADERNO DE DESCOBERTA':'GUIA DE ENSINO')+'  ·  '+safeTitle+'</div><div class="pdf-running-foot">ENSINA+  ·  Material de apoio ao ensino</div>'+html+scriptureHtml+'</main>'+materials+'<script>window.onload=()=>setTimeout(()=>window.print(),500)<\/script></body></html>');
+ w.document.close();
 }
 async function generateLessonDraft(){const f=$('#view form');const val=id=>f.querySelector('#'+id)?.value?.trim()||'';const status=$('#generationStatus');const btn=$('#generateLessonBtn');const required=['theme','audience','age_range','duration','refs','objective','depth','method'];const surpriseMode=!!f.querySelector('#surprise')?.checked;if(surpriseMode&&['theme','refs','objective'].some(k=>!val(k))){const audience=val('audience')||'jovens';const pool=freshIdeaBank[audience]||freshIdeaBank.jovens;const idea=pool[Math.floor(Math.random()*pool.length)];if(!val('theme'))f.querySelector('#theme').value=idea.theme;if(!val('refs'))f.querySelector('#refs').value=idea.refs;if(!val('objective'))f.querySelector('#objective').value=idea.objective;if(!val('age_range'))f.querySelector('#age_range').value=audience==='criancas'?'7 a 12 anos':'15 a 30 anos';if(!val('duration'))f.querySelector('#duration').value='50';if(!val('title'))f.querySelector('#title').value=idea.theme;const methodField=f.querySelector('#method');if(methodField)methodField.value=({historia:'historia',dinamica:'dinamica',debate:'debate',teatro:'teatro',projeto:'projeto'})[idea.method]||'historia';status.textContent='O ENSINA+ escolheu uma proposta surpresa: '+idea.theme+'. Preparando a aula...'}const missing=required.filter(k=>!val(k));if(missing.length){const labels={theme:'tema',audience:'público',age_range:'faixa etária',duration:'duração',refs:'passagem bíblica',objective:'objetivo',depth:'profundidade',method:'metodologia'};status.textContent='Falta preencher: '+missing.map(k=>labels[k]).join(', ')+'. Marque “ME SURPREENDA!” para o ENSINA+ escolher tema, passagem e objetivo automaticamente.';const first=f.querySelector('#'+missing[0]);if(first){first.focus();first.scrollIntoView({behavior:'smooth',block:'center'})}return}btn.disabled=true;btn.textContent='Preparando sua aula...';status.textContent='O mecanismo do ENSINA+ está organizando a aula com base nos dados e no histórico.';try{const {data,error}=await sb.functions.invoke('generate-lesson',{body:{theme:val('theme'),audience:val('audience'),age_range:val('age_range'),duration:val('duration'),refs:val('refs'),verse_text:val('verse_text'),objective:val('objective'),depth:val('depth'),method:val('method'),doctrine:val('doctrine'),extra:val('extra'),surprise:!!f.querySelector('#surprise')?.checked,translation:val('translation')||'ACF'}});if(error)throw error;if(data?.error)throw new Error(data.error);if(!data?.content)throw new Error('O ENSINA+ não conseguiu montar a aula. Tente novamente.');f.querySelector('#content').value=data.content;renderLessonEditor(data.content);if(!val('title'))f.querySelector('#title').value=val('theme');status.textContent='Aula gerada! Revise o conteúdo, faça os ajustes necessários e clique em “Salvar”.';toast('Aula gerada. Revise antes de salvar.')}catch(e){status.textContent='Não foi possível gerar: '+errMsg(e);toast(errMsg(e),'error')}finally{btn.disabled=false;btn.textContent='✦ Gerar aula completa'}}
 async function saveForm(e){e.preventDefault();const f=e.target;const val=id=>f.querySelector('#'+id)?.value?.trim()||null;const base={created_by:user.id};try{let table,obj,libraryPublishFailed=false;
