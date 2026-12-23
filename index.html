@@ -703,14 +703,18 @@ async function generateLessonDraft(){
  const age=val('age_range')||(kids?'7 a 12 anos':'15 a 30 anos');
  const duration=Math.max(15,Math.min(120,Number(val('duration'))||50));
  const surprise=!!f.querySelector('#surprise')?.checked;
- let theme=val('theme'),refs=val('refs'),objective=val('objective'),method=val('method')||'investigacao';
+ const titleInput=val('title');
+ let theme=val('theme')||titleInput,refs=val('refs'),objective=val('objective'),method=val('method')||'investigacao';
  const bank=freshIdeaBank[audience]||[];
- if(surprise||!theme){
+ // Só sorteia uma proposta quando o professor não informou título nem tema.
+ // Um título digitado deve sempre ser tratado como o assunto principal da aula.
+ if(surprise&&!theme){
    const chosen=bank[Math.floor(Math.random()*bank.length)];
-   if(chosen){theme=theme||chosen.theme;refs=refs||chosen.refs;objective=objective||chosen.objective;method=chosen.method||method}
+   if(chosen){theme=chosen.theme;refs=refs||chosen.refs;objective=objective||chosen.objective;method=chosen.method||method}
  }
- if(!theme){status.textContent='Digite um tema para montar o estudo.';f.querySelector('#theme')?.focus();return}
- set('age_range',age);set('duration',String(duration));set('title',theme);
+ if(!theme){status.textContent='Digite um título ou tema para montar o estudo.';f.querySelector('#theme')?.focus();return}
+ if(!val('theme')){const themeField=f.querySelector('#theme');if(themeField)themeField.value=theme}
+ set('age_range',age);set('duration',String(duration));set('title',titleInput||theme);
  set('method',method);
  const match=bank.find(x=>x.theme.toLocaleLowerCase('pt-BR')===theme.toLocaleLowerCase('pt-BR'));
  objective=objective||match?.objective||('Levar a turma a compreender o tema “'+theme+'” à luz da passagem bíblica escolhida e identificar uma resposta prática, coerente com o ensino do texto.');
