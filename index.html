@@ -692,7 +692,90 @@ function downloadLessonPdf(savedLesson=null){
  w.document.write('<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+safeTitle+' · ENSINA+</title><style>'+css+'</style></head><body class="'+bodyClass+'"><section class="pdf-cover"><div><div class="pdf-brand">ENSINA<b>+</b> <span style="font-weight:400;color:#8290a5">/ '+(kids?'CADERNO DE DESCOBERTA':'GUIA DE ENSINO')+'</span></div><div class="pdf-cover-main"><div class="pdf-kicker">'+label+'</div><div class="pdf-cover-mark">'+visual+'</div><h1 style="font-size:'+coverTitleSize+'pt">'+safeTitle+'</h1>'+(showTheme?'<p class="pdf-theme">'+esc(theme)+'</p>':'')+'<div class="pdf-meta"><div><small>Faixa etária</small><strong>'+esc(age)+'</strong></div><div><small>Duração planejada</small><strong>'+duration+' minutos</strong></div><div style="grid-column:1/-1"><small>Texto bíblico</small><strong>'+esc(refs)+'</strong></div></div></div></div><div class="pdf-cover-foot">Material de apoio ao professor · Revise a interpretação bíblica e adapte a condução à sua turma.<br>ENSINA+ · Planejar com propósito. Ensinar com criatividade.</div></section><main class="pdf-body"><div class="pdf-running-head">ENSINA+  /  '+(kids?'CADERNO DE DESCOBERTA':'GUIA DE ENSINO')+'  ·  '+safeTitle+'</div><div class="pdf-running-foot">ENSINA+  ·  Material de apoio ao ensino</div>'+html+scriptureHtml+'</main>'+materials+'<script>window.onload=()=>setTimeout(()=>window.print(),500)<\/script></body></html>');
  w.document.close();
 }
-async function generateLessonDraft(){const f=$('#view form');const val=id=>f.querySelector('#'+id)?.value?.trim()||'';const status=$('#generationStatus');const btn=$('#generateLessonBtn');const required=['theme','audience','age_range','duration','refs','objective','depth','method'];const surpriseMode=!!f.querySelector('#surprise')?.checked;if(surpriseMode&&['theme','refs','objective'].some(k=>!val(k))){const audience=val('audience')||'jovens';const pool=freshIdeaBank[audience]||freshIdeaBank.jovens;const idea=pool[Math.floor(Math.random()*pool.length)];if(!val('theme'))f.querySelector('#theme').value=idea.theme;if(!val('refs'))f.querySelector('#refs').value=idea.refs;if(!val('objective'))f.querySelector('#objective').value=idea.objective;if(!val('age_range'))f.querySelector('#age_range').value=audience==='criancas'?'7 a 12 anos':'15 a 30 anos';if(!val('duration'))f.querySelector('#duration').value='50';if(!val('title'))f.querySelector('#title').value=idea.theme;const methodField=f.querySelector('#method');if(methodField)methodField.value=({historia:'historia',dinamica:'dinamica',debate:'debate',teatro:'teatro',projeto:'projeto'})[idea.method]||'historia';status.textContent='O ENSINA+ escolheu uma proposta surpresa: '+idea.theme+'. Preparando a aula...'}const missing=required.filter(k=>!val(k));if(missing.length){const labels={theme:'tema',audience:'público',age_range:'faixa etária',duration:'duração',refs:'passagem bíblica',objective:'objetivo',depth:'profundidade',method:'metodologia'};status.textContent='Falta preencher: '+missing.map(k=>labels[k]).join(', ')+'. Marque “ME SURPREENDA!” para o ENSINA+ escolher tema, passagem e objetivo automaticamente.';const first=f.querySelector('#'+missing[0]);if(first){first.focus();first.scrollIntoView({behavior:'smooth',block:'center'})}return}btn.disabled=true;btn.textContent='Preparando sua aula...';status.textContent='O mecanismo do ENSINA+ está organizando a aula com base nos dados e no histórico.';try{const {data,error}=await sb.functions.invoke('generate-lesson',{body:{theme:val('theme'),audience:val('audience'),age_range:val('age_range'),duration:val('duration'),refs:val('refs'),verse_text:val('verse_text'),objective:val('objective'),depth:val('depth'),method:val('method'),doctrine:val('doctrine'),extra:val('extra'),surprise:!!f.querySelector('#surprise')?.checked,translation:val('translation')||'ACF'}});if(error)throw error;if(data?.error)throw new Error(data.error);if(!data?.content)throw new Error('O ENSINA+ não conseguiu montar a aula. Tente novamente.');f.querySelector('#content').value=data.content;renderLessonEditor(data.content);if(!val('title'))f.querySelector('#title').value=val('theme');status.textContent='Aula gerada! Revise o conteúdo, faça os ajustes necessários e clique em “Salvar”.';toast('Aula gerada. Revise antes de salvar.')}catch(e){status.textContent='Não foi possível gerar: '+errMsg(e);toast(errMsg(e),'error')}finally{btn.disabled=false;btn.textContent='✦ Gerar aula completa'}}
+async function generateLessonDraft(){
+ const f=$('#view form');if(!f)return;
+ const val=id=>f.querySelector('#'+id)?.value?.trim()||'';
+ const set=(id,v)=>{const el=f.querySelector('#'+id);if(el&&!el.value)el.value=v};
+ const status=$('#generationStatus'),btn=$('#generateLessonBtn');
+ const audience=val('audience')||'jovens';
+ if(!['criancas','jovens'].includes(audience)){status.textContent='Escolha Crianças ou Jovens para continuar.';return}
+ const kids=audience==='criancas';
+ const age=val('age_range')||(kids?'7 a 12 anos':'15 a 30 anos');
+ const duration=Math.max(15,Math.min(120,Number(val('duration'))||50));
+ const surprise=!!f.querySelector('#surprise')?.checked;
+ let theme=val('theme'),refs=val('refs'),objective=val('objective'),method=val('method')||'investigacao';
+ const bank=freshIdeaBank[audience]||[];
+ if(surprise||!theme){
+   const chosen=bank[Math.floor(Math.random()*bank.length)];
+   if(chosen){theme=theme||chosen.theme;refs=refs||chosen.refs;objective=objective||chosen.objective;method=chosen.method||method}
+ }
+ if(!theme){status.textContent='Digite um tema para montar o estudo.';f.querySelector('#theme')?.focus();return}
+ set('age_range',age);set('duration',String(duration));set('title',theme);
+ set('method',method);
+ const match=bank.find(x=>x.theme.toLocaleLowerCase('pt-BR')===theme.toLocaleLowerCase('pt-BR'));
+ objective=objective||match?.objective||('Levar a turma a compreender o tema “'+theme+'” à luz da passagem bíblica escolhida e identificar uma resposta prática, coerente com o ensino do texto.');
+ const refsText=refs||'Escolha uma passagem bíblica principal antes de ministrar. Leia o texto completo e confirme o contexto.';
+ const methodNames={historia:'Narrativa bíblica guiada',dinamica:'Aprendizagem participativa',debate:'Diálogo e debate orientado',teatro:'Dramatização e observação',projeto:'Aprendizagem por projeto',investigacao:'Investigação do texto'};
+ const intro=match?('O acervo editorial do ENSINA+ possui uma proposta-base para este tema. Use as referências indicadas como ponto de partida e confira o texto na ACF.'):('Este roteiro foi organizado a partir do tema informado. Como o tema não corresponde a um estudo editorial cadastrado, o ENSINA+ não inventa contexto histórico nem atribui frases à Bíblia: a turma e o professor devem observar a passagem indicada diretamente no texto bíblico.');
+ const opening=kids
+ ?['Mostre um objeto ou imagem ligado ao tema e pergunte o que a turma imagina que ele tem a ver com a Bíblia.','Apresente duas situações simples e convide as crianças a escolher qual atitude combina com o ensino que será estudado.','Faça uma pergunta curiosa e recolha hipóteses sem corrigir imediatamente; retome as respostas depois da leitura.']
+ :['Apresente uma situação realista ligada ao tema e peça que o grupo identifique a tensão principal, sem dar a resposta pronta.','Peça que cada pessoa escreva uma pergunta sincera que gostaria de responder a partir do texto bíblico.','Mostre duas interpretações possíveis de uma situação cotidiana e convide o grupo a avaliar critérios bíblicos para pensar sobre ela.'];
+ const activities=kids
+ ?['Mapa da história: em pequenos grupos, desenhar começo, conflito, decisão e desfecho do texto lido.','Cena congelada: representar um momento da passagem com estátuas humanas e explicar o que o texto mostra.','Cartão de atitude: criar um cartão ilustrado com uma atitude prática que expresse o princípio aprendido.']
+ :['Estudo em grupos: cada grupo observa contexto, personagens, palavras repetidas e ideia central; depois apresenta evidências do próprio texto.','Estudo de caso: analisar uma situação cotidiana e construir uma resposta que respeite o princípio bíblico estudado.','Plano de prática: definir uma ação concreta, possível e verificável para a semana, sem transformar a fé em competição.'];
+ const questions=kids
+ ?['O que aconteceu no texto? Conte com suas palavras e mostre onde encontrou essa informação.','O que aprendemos sobre Deus ou sobre a maneira de viver a partir dessa passagem?','Que atitude podemos praticar nesta semana? Dê um exemplo simples.']
+ :['O que o contexto imediato e os personagens ajudam a perceber sobre a intenção do texto?','Que ideia popular sobre este tema precisa ser confirmada, corrigida ou aprofundada pela passagem?','Que mudança concreta seria coerente com o ensino bíblico, e que obstáculo pode dificultá-la?'];
+ const path=kids
+ ?'1. Acolhida e pergunta inicial. 2. Leitura bíblica em voz alta, com pausas para explicar palavras difíceis. 3. Reconstrução da narrativa ou ideia principal. 4. Conversa guiada com exemplos próximos da realidade das crianças. 5. Atividade escolhida e oração final.'
+ :'1. Apresente a questão central sem antecipar a conclusão. 2. Leia a passagem e observe o contexto antes de aplicar. 3. Investigue o que o texto afirma, o que não afirma e como se conecta ao restante do ensino bíblico. 4. Abra diálogo com perguntas honestas e respeitosas. 5. Conclua com uma decisão prática e acompanhamento.';
+ const timePlan=duration<=30?['5 min · acolhida e abertura','10 min · leitura e compreensão','10 min · conversa e atividade','5 min · aplicação e oração']:duration<=50?['7 min · acolhida e quebra-gelo','15 min · leitura e compreensão do texto','15 min · reflexão e perguntas','10 min · dinâmica ou atividade','3 min · compromisso e oração']:['10 min · acolhida e quebra-gelo','20 min · leitura e estudo do contexto','20 min · conversa e reflexão','15 min · atividade ou dinâmica','5 min · aplicação e oração'];
+ const content=[
+ '# '+theme,
+ '## Identificação e objetivo',
+ '**Público:** '+(kids?'Crianças':'Jovens')+' · **Faixa etária:** '+age+' · **Duração:** '+duration+' minutos',
+ '**Objetivo:** '+objective,
+ '**Condução sugerida:** '+(methodNames[method]||'Investigação do texto'),
+ '## Base bíblica e contexto',
+ '**Referência para leitura:** '+refsText,
+ intro,
+ 'Antes de explicar, leia a unidade completa na ACF. Observe o que vem antes e depois, quem fala, a quem se dirige, qual situação motivou a fala e qual é a ideia principal. Diferencie claramente o que o texto diz das aplicações que o professor está propondo. Se houver mais de uma referência, identifique a passagem principal e use as demais como apoio, sem retirar versículos do contexto.',
+ '## Verdade central',
+ 'A mensagem da aula deve ser resumida em uma frase fiel à passagem: **o que este texto revela e qual resposta ele convida a turma a considerar?** Escreva a frase final depois da leitura e mantenha-a como fio condutor de toda a aula.',
+ '## Caminho de ensino',
+ path,
+ '## Roteiro de tempo',
+ ...timePlan.map(x=>'- '+x),
+ '## 3 quebra-gelos para escolher',
+ ...opening.map((x,i)=>(i+1)+'. '+x),
+ '## 3 perguntas para reflexão',
+ ...questions.map((x,i)=>(i+1)+'. '+x+' **Base:** retome '+refsText+' e peça que a resposta seja ligada ao que foi lido.'),
+ '## 3 dinâmicas ou atividades',
+ ...activities.map((x,i)=>(i+1)+'. '+x),
+ '## 3 orientações para o professor',
+ '1. Não comece pela aplicação: primeiro ajude a turma a compreender o texto, seu contexto e sua ideia principal.',
+ '2. Adapte vocabulário, exemplos e ritmo à faixa etária; com crianças, use frases curtas e demonstrações; com jovens, acolha perguntas e argumentos diferentes sem constranger ninguém.',
+ '3. Evite afirmar detalhes históricos ou doutrinários que não estejam confirmados. Quando surgir uma dúvida, anote, pesquise em fonte confiável e retome no próximo encontro.',
+ '## 3 possibilidades de aprofundamento',
+ '1. Acrescente uma segunda leitura bíblica que realmente dialogue com a passagem principal, explicando a conexão.',
+ '2. Convide a turma a formular uma pergunta que ficou em aberto e planeje como investigá-la biblicamente.',
+ '3. Retome o tema no próximo encontro: peça que compartilhem o que conseguiram praticar e o que aprenderam.',
+ '## Materiais e preparação',
+ 'Separe Bíblia ACF, folhas ou quadro para registrar observações e os materiais da atividade escolhida. Confirme previamente se a dinâmica é adequada ao espaço, ao tamanho da turma e às necessidades dos participantes.',
+ '## Aplicação da semana',
+ 'Cada participante escolhe uma atitude pequena e concreta relacionada ao princípio bíblico estudado. No próximo encontro, abra espaço para compartilhar aprendizados sem expor ou constranger ninguém.'
+ ].join('\n\n');
+ btn.disabled=true;btn.textContent='Montando estudo...';
+ status.textContent='Estudo montado pelo acervo editorial e pelas regras internas do ENSINA+. Nenhuma IA, API ou conexão externa é utilizada nesta etapa.';
+ try{
+   const contentField=f.querySelector('#content');if(contentField)contentField.value=content;
+   renderLessonEditor(content);
+   if(!val('title'))f.querySelector('#title').value=theme;
+   status.textContent='Estudo pronto para revisão. Edite as seções, depois clique em Salvar.';
+   toast('Estudo montado sem IA. Revise antes de salvar.');
+ }catch(e){status.textContent='Não foi possível montar o estudo: '+errMsg(e);toast(errMsg(e),'error')}
+ finally{btn.disabled=false;btn.textContent='✦ Montar aula completa'}
+}
 async function saveForm(e){e.preventDefault();const f=e.target;const val=id=>f.querySelector('#'+id)?.value?.trim()||null;const base={created_by:user.id};try{let table,obj,libraryPublishFailed=false;
 switch(f.dataset.form){
 case 'teacher':{const name=val('teacher_name');if(!name)throw Error('Informe o nome do professor.');const bytes=new Uint32Array(1);let code;crypto.getRandomValues(bytes);code=String(bytes[0]%10000).padStart(4,'0');const {data,error}=await sb.functions.invoke('create-teacher-access',{body:{name,code}});if(error)throw error;if(data?.error)throw Error(data.error);lastTeacherCode=data.code;await loadData();toast('Acesso criado. Entregue o código ao professor.');go('admin');return;}case 'lesson':table='lessons';obj={...base,title:val('title'),theme:val('theme'),audience:val('audience'),class_id:val('class_id')||null,age_range:val('age_range'),duration_minutes:Number(val('duration'))||null,bible_references:val('refs')?[val('refs')]:[],objective:val('objective'),depth_level:val('depth'),methodology:val('method'),content:{outline:[val('content'),val('verse_text')?'## Texto bíblico para leitura\n'+val('verse_text'):null].filter(Boolean).join('\\n\\n')},status:'rascunho'};break;
